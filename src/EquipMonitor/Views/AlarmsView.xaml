@@ -1,0 +1,101 @@
+<UserControl x:Class="EquipMonitor.Views.AlarmsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <UserControl.Resources>
+        <DataTemplate x:Key="TypeCell">
+            <Border Style="{StaticResource Chip}" Padding="7,1" HorizontalAlignment="Left" BorderBrush="{Binding Type, Converter={StaticResource AlarmTypeBrush}}">
+                <TextBlock Text="{Binding Severity}" FontSize="11" Foreground="{Binding Type, Converter={StaticResource AlarmTypeBrush}}" />
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="StateCell">
+            <TextBlock Text="{Binding StateText}" FontWeight="SemiBold">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource Alarm}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAcked}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsCleared}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextSub}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Command="{Binding AcknowledgeCommand}" Style="{StaticResource ToolButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="CheckBold" VerticalAlignment="Center" />
+                                <TextBlock Text=" 선택 확인(ACK)" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding AcknowledgeAllCommand}" Style="{StaticResource PrimaryButton}" Margin="0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="CheckAll" VerticalAlignment="Center" />
+                                <TextBlock Text=" 전체 확인" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="BellRing" Foreground="{StaticResource Alarm}" Width="20" Height="20" VerticalAlignment="Center" />
+                        <TextBlock Text="활성 알람" Style="{StaticResource SectionTitle}" Margin="8,0,0,0" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <Run Text="미확인" /> <Run Text="{Binding UnackedCount, Mode=OneWay}" Foreground="{StaticResource Alarm}" FontWeight="Bold" />
+                            <Run Text="  ·  금일 발생" /> <Run Text="{Binding TotalToday, Mode=OneWay}" Foreground="{StaticResource TextMain}" FontWeight="Bold" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Margin="0,8,0,0"
+                           Text="알람은 상/하한 비교(히스테리시스 1%)와 통신 끊김으로 발생하며, '복귀 + 확인' 이 모두 되어야 목록에서 사라집니다. 모든 이력은 SQLite DB 에 저장됩니다." />
+                <DataGrid ItemsSource="{Binding Active}" SelectedItem="{Binding SelectedActive}" Style="{StaticResource GridStyle}" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="발생 시간" Binding="{Binding RaisedAt, StringFormat='MM-dd HH:mm:ss'}" Width="120" />
+                        <DataGridTemplateColumn Header="종류" CellTemplate="{StaticResource TypeCell}" Width="70" />
+                        <DataGridTextColumn Header="장비" Binding="{Binding Device}" Width="170" />
+                        <DataGridTextColumn Header="내용" Binding="{Binding Message}" Width="*" />
+                        <DataGridTemplateColumn Header="상태" CellTemplate="{StaticResource StateCell}" Width="110" />
+                        <DataGridTextColumn Header="확인 시간" Binding="{Binding AckAt, StringFormat='HH:mm:ss'}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Command="{Binding ClearHistoryViewCommand}" Style="{StaticResource ToolButton}" Margin="0" Content="화면 비우기" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="History" Foreground="{StaticResource Accent}" Width="20" Height="20" VerticalAlignment="Center" />
+                        <TextBlock Text="알람 이력 (이번 세션)" Style="{StaticResource SectionTitle}" Margin="8,0,0,0" />
+                        <TextBlock Text="  · 과거 이력은 [데이터 조회] 에서 기간별로 조회/엑셀 저장" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding History}" Style="{StaticResource GridStyle}" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="발생 시간" Binding="{Binding RaisedAt, StringFormat='MM-dd HH:mm:ss'}" Width="120" />
+                        <DataGridTemplateColumn Header="종류" CellTemplate="{StaticResource TypeCell}" Width="70" />
+                        <DataGridTextColumn Header="장비" Binding="{Binding Device}" Width="170" />
+                        <DataGridTextColumn Header="내용" Binding="{Binding Message}" Width="*" />
+                        <DataGridTemplateColumn Header="상태" CellTemplate="{StaticResource StateCell}" Width="110" />
+                        <DataGridTextColumn Header="확인" Binding="{Binding AckAt, StringFormat='HH:mm:ss'}" Width="80" />
+                        <DataGridTextColumn Header="복귀" Binding="{Binding ClearedAt, StringFormat='HH:mm:ss'}" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

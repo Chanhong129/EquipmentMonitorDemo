@@ -1,0 +1,18 @@
+# Build
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+.vscode/
+*.log
+
+# Local data
+*.db
+*.db-shm
+*.db-wal
+
+# Capture temp frames (demo video is kept in docs/)
+docs/screenshots/frames/

@@ -1,0 +1,60 @@
+<UserControl x:Class="EquipMonitor.Views.CommLogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Border Style="{StaticResource Card}">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <ComboBox ItemsSource="{Binding DeviceFilters}" SelectedItem="{Binding SelectedFilter}" Width="200" Margin="0,0,10,0" />
+                    <CheckBox Content="INFO 표시" IsChecked="{Binding ShowInfo}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <Button Command="{Binding TogglePauseCommand}" Style="{StaticResource ToolButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon VerticalAlignment="Center">
+                                <materialDesign:PackIcon.Style>
+                                    <Style TargetType="materialDesign:PackIcon">
+                                        <Setter Property="Kind" Value="Pause" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                                <Setter Property="Kind" Value="Play" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </materialDesign:PackIcon.Style>
+                            </materialDesign:PackIcon>
+                            <TextBlock Text=" 일시정지/재개" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ClearCommand}" Style="{StaticResource ToolButton}" Margin="0" Content="지우기" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="통신 로그 · TX/RX HEX 모니터" Style="{StaticResource SectionTitle}" Margin="0" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="16,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}">
+                        <Run Text="TX" Foreground="{StaticResource Warn}" /> <Run Text="{Binding TxBytes, Mode=OneWay, StringFormat=N0}" /><Run Text=" B   " />
+                        <Run Text="RX" Foreground="{StaticResource Ok}" /> <Run Text="{Binding RxBytes, Mode=OneWay, StringFormat=N0}" /><Run Text=" B   " />
+                        <Run Text="ERR" Foreground="{StaticResource Alarm}" /> <Run Text="{Binding ErrorCount, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Margin="0,8,0,0"
+                       Text="Modbus TCP(MBAP 헤더), Modbus RTU(CRC16), ASCII 프레임을 실제 송수신 바이트 그대로 표시합니다. 최신 로그가 위에 표시됩니다." />
+            <DataGrid ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" Style="{StaticResource GridStyle}" IsReadOnly="True"
+                      FontFamily="{StaticResource MonoFont}" FontSize="12.5" materialDesign:DataGridAssist.CellPadding="10,3">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="시간" Binding="{Binding TimeText}" Width="105" />
+                    <DataGridTextColumn Header="장비" Binding="{Binding Device}" Width="150" />
+                    <DataGridTemplateColumn Header="방향" Width="64">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Direction}" FontWeight="Bold" Foreground="{Binding Direction, Converter={StaticResource DirectionBrush}}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="길이" Binding="{Binding Length}" Width="52" />
+                    <DataGridTextColumn Header="HEX" Binding="{Binding Hex}" Width="2.6*" />
+                    <DataGridTextColumn Header="ASCII / 메시지" Binding="{Binding Ascii}" Width="1.3*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>
